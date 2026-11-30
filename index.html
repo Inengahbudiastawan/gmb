@@ -634,6 +634,12 @@ input:focus{
     overflow:hidden;
 
     padding:0 5px;
+
+    cursor:pointer;
+
+    user-select:none;
+
+    -webkit-tap-highlight-color:transparent;
 }
 
 .message-title{
@@ -668,6 +674,24 @@ input:focus{
 
     50%{
         transform:translateY(-6px);
+    }
+}
+
+.avatar.pray-pulse{
+    animation:
+        avatarPray .45s ease-out,
+        avatarFloat 4s ease-in-out .45s infinite;
+}
+
+@keyframes avatarPray{
+    0%{
+        transform:scale(1);
+    }
+    45%{
+        transform:scale(1.04) translateY(-4px);
+    }
+    100%{
+        transform:scale(1) translateY(0);
     }
 }
 
@@ -1252,7 +1276,7 @@ input:focus{
 
     width:min(760px,96%);
 
-    padding:13px 22px;
+    padding:12px 22px;
 
     border-radius:14px;
 
@@ -1264,13 +1288,13 @@ input:focus{
         );
 
     border:
-        1px solid rgba(96,165,250,.2);
+        1px solid rgba(96,165,250,.22);
 
     color:#e2e8f0;
 
-    font-size:14px;
+    font-size:13.5px;
 
-    line-height:1.55;
+    line-height:1.5;
 
     font-weight:500;
 
@@ -1278,6 +1302,13 @@ input:focus{
 
     box-shadow:
         0 12px 28px rgba(0,0,0,.25);
+
+    transition:border-color .25s,transform .25s,box-shadow .25s;
+}
+
+.quote:hover{
+    border-color:rgba(147,197,253,.45);
+    box-shadow:0 14px 32px rgba(37,99,235,.22);
 }
 
 .quote strong{
@@ -1286,6 +1317,53 @@ input:focus{
 
 .quote .red{
     color:#fda4af;
+}
+
+.quote-hint{
+    display:inline-block;
+    margin-top:6px;
+    padding:3px 10px;
+    border-radius:999px;
+    font-size:9px;
+    font-weight:bold;
+    letter-spacing:.5px;
+    color:#93c5fd;
+    background:rgba(37,99,235,.16);
+    border:1px solid rgba(96,165,250,.25);
+}
+
+/* DOA MELAYANG SAAT DITEKAN */
+
+.floating-blessing{
+    position:fixed;
+    z-index:90;
+    pointer-events:none;
+    transform:translate(-50%,-50%);
+    padding:6px 12px;
+    border-radius:999px;
+    background:rgba(15,23,42,.92);
+    border:1px solid rgba(147,197,253,.45);
+    color:#fef08a;
+    font-size:11px;
+    font-weight:bold;
+    white-space:nowrap;
+    box-shadow:0 10px 24px rgba(0,0,0,.45);
+    animation:blessingRise 1.35s cubic-bezier(.16,.84,.44,1) forwards;
+}
+
+@keyframes blessingRise{
+    0%{
+        opacity:0;
+        transform:translate(-50%,-20%) scale(.85);
+    }
+    20%{
+        opacity:1;
+        transform:translate(-50%,-45%) scale(1.04);
+    }
+    100%{
+        opacity:0;
+        transform:translate(-50%,-150%) scale(.96);
+    }
 }
 
 /* FOOTER */
@@ -1500,6 +1578,15 @@ footer{
                 ✨ BUAT QR CODE
             </button>
 
+            <button
+                type="button"
+                class="generate"
+                style="margin-top:7px;background:linear-gradient(135deg,#0f766e,#2563eb);"
+                onclick="triggerPositivePrayer(event)"
+            >
+                🙏 KELUARKAN DOA POSITIF
+            </button>
+
         </section>
 
 
@@ -1550,24 +1637,28 @@ footer{
 
             <!-- AVATAR -->
 
-            <section class="message">
+            <section
+                class="message"
+                id="prayerArea"
+                onclick="triggerPositivePrayer(event)"
+                title="Tekan untuk mengeluarkan doa positif"
+            >
 
 
-                <div class="avatar">
+                <div class="avatar" id="avatarBox">
 
                     <div class="glow"></div>
 
 
                     <!-- UCAPAN -->
 
-                    <div class="speech">
+                    <div class="speech" id="speechBubble">
 
                         🙏 Terima kasih sudah
                         memberikan review positif!
 
-                        <small>
-                            Dukungan Anda sangat berarti
-                            bagi perjalanan kami. ❤️
+                        <small id="speechSub">
+                            Tekan layar ini untuk mengeluarkan doa positif. ❤️
                         </small>
 
                     </div>
@@ -1609,9 +1700,9 @@ footer{
 
                 <!-- DOA -->
 
-                <div class="quote">
+                <div class="quote" id="quoteBox">
 
-                    “<strong>
+                    “<strong id="prayerText">
                     Semoga Anda selalu diberikan kesehatan,
                     kebahagiaan, rezeki yang berlimpah,
                     serta kemudahan dalam setiap langkah.
@@ -1622,7 +1713,13 @@ footer{
                     Terima kasih sudah menjadi bagian
                     dari perjalanan kami.
 
-                    <span class="red">❤️</span>
+                    <span class="red">❤️</span>”
+
+                    <br>
+
+                    <span class="quote-hint" id="prayerCounter">
+                        ✨ TEKAN UNTUK DOA POSITIF #1
+                    </span>
 
                 </div>
 
@@ -1642,9 +1739,126 @@ footer{
 
 <script>
 
+const STORAGE_KEY = "gmb_review_link_v1";
+
+const POSITIVE_PRAYERS = [
+    {
+        main: "Semoga Anda selalu diberikan kesehatan, kebahagiaan, rezeki yang berlimpah, serta kemudahan dalam setiap langkah.",
+        tag: "✨ Kesehatan & Rezeki Berlimpah",
+        bubble: "🙏 Semoga rezeki & kesehatan selalu menyertai Anda!"
+    },
+    {
+        main: "Semoga setiap usaha dan pekerjaan Anda dilancarkan, diberikan keberkahan, dan selalu dikelilingi kabar baik.",
+        tag: "🌟 Usaha Lancar & Berkah",
+        bubble: "✨ Semoga segala urusan Anda dimudahkan!"
+    },
+    {
+        main: "Semoga keluarga Anda senantiasa rukun, damai, penuh kehangatan, dan dijauhkan dari segala marabahaya.",
+        tag: "🏡 Keluarga Rukun & Damai",
+        bubble: "❤️ Semoga kebahagiaan selalu hadir di rumah Anda!"
+    },
+    {
+        main: "Semoga langkah Anda ke depan semakin cerah, cita-cita tercapai tepat pada waktunya, dan hati selalu tenang.",
+        tag: "🚀 Langkah Cerah & Hati Tenang",
+        bubble: "🌈 Semoga hari-hari Anda penuh semangat positif!"
+    },
+    {
+        main: "Semoga kebaikan yang Anda berikan hari ini berbalik menjadi keberuntungan dan kemudahan berlipat ganda.",
+        tag: "💫 Kebaikan Berbalas Berkah",
+        bubble: "🙌 Terima kasih atas energi baik Anda hari ini!"
+    }
+];
+
+let prayerIndex = 0;
+let prayerClickCount = 0;
+
+function spawnFloatingBlessing(x, y, text){
+    const el = document.createElement("div");
+    el.className = "floating-blessing";
+    el.textContent = text;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    document.body.appendChild(el);
+
+    setTimeout(function(){
+        el.remove();
+    }, 1350);
+}
+
+function triggerPositivePrayer(event){
+    prayerIndex = (prayerIndex + 1) % POSITIVE_PRAYERS.length;
+    prayerClickCount += 1;
+
+    const current = POSITIVE_PRAYERS[prayerIndex];
+    const prayerTextEl = document.getElementById("prayerText");
+    const prayerCounterEl = document.getElementById("prayerCounter");
+    const speechBubbleEl = document.getElementById("speechBubble");
+    const speechSubEl = document.getElementById("speechSub");
+    const avatarBoxEl = document.getElementById("avatarBox");
+
+    if(prayerTextEl){
+        prayerTextEl.textContent = current.main;
+    }
+
+    if(prayerCounterEl){
+        prayerCounterEl.textContent =
+            "✨ DOA KE-" + prayerClickCount + " • TEKAN LAGI UNTUK DOA LAIN";
+    }
+
+    if(speechBubbleEl && speechSubEl){
+        speechBubbleEl.firstChild.textContent = current.bubble + " ";
+        speechSubEl.textContent = current.tag + " • Tekan lagi untuk mengganti doa";
+    }
+
+    if(avatarBoxEl){
+        avatarBoxEl.classList.remove("pray-pulse");
+        void avatarBoxEl.offsetWidth;
+        avatarBoxEl.classList.add("pray-pulse");
+    }
+
+    let x = window.innerWidth * 0.62;
+    let y = window.innerHeight * 0.48;
+
+    if(event && typeof event.clientX === "number" && event.clientX > 0){
+        x = event.clientX;
+        y = event.clientY;
+    }
+
+    spawnFloatingBlessing(x, y, current.tag);
+}
+
+
 /* =========================================
    BUAT QR CODE
 ========================================= */
+
+function renderQRCode(rawLink, saveToStorage){
+    const qr = document.getElementById("qrcode");
+    const qrCard = document.getElementById("qrCard");
+    const qrEmpty = document.getElementById("qrEmpty");
+    const download = document.getElementById("downloadBtn");
+
+    qr.innerHTML = "";
+
+    new QRCode(qr, {
+        text: rawLink,
+        width: 144,
+        height: 144,
+        colorDark: "#111827",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+    });
+
+    qrEmpty.style.display = "none";
+    qrCard.style.display = "block";
+    download.style.display = "block";
+
+    if(saveToStorage){
+        try{
+            localStorage.setItem(STORAGE_KEY, rawLink);
+        }catch(_e){}
+    }
+}
 
 function generateQR(){
 
@@ -1653,19 +1867,6 @@ function generateQR(){
 
     let link =
         input.value.trim();
-
-    const qr =
-        document.getElementById("qrcode");
-
-    const qrCard =
-        document.getElementById("qrCard");
-
-    const qrEmpty =
-        document.getElementById("qrEmpty");
-
-    const download =
-        document.getElementById("downloadBtn");
-
 
     if(!link){
 
@@ -1706,45 +1907,8 @@ function generateQR(){
         return;
     }
 
-
-    /* Bersihkan QR sebelumnya */
-
-    qr.innerHTML = "";
-
-
-    /* Buat QR */
-
-    new QRCode(
-
-        qr,
-
-        {
-            text:link,
-
-            width:144,
-            height:144,
-
-            colorDark:"#111827",
-
-            colorLight:"#ffffff",
-
-            correctLevel:
-                QRCode.CorrectLevel.H
-        }
-
-    );
-
-
-    /* Tampilkan hasil */
-
-    qrEmpty.style.display =
-        "none";
-
-    qrCard.style.display =
-        "block";
-
-    download.style.display =
-        "block";
+    input.value = link;
+    renderQRCode(link, true);
 }
 
 
@@ -1848,7 +2012,7 @@ function downloadQR(){
 
 
 /* =========================================
-   ENTER = BUAT QR
+   ENTER = BUAT QR & MUAT LINK TERSIMPAN
 ========================================= */
 
 document
@@ -1865,6 +2029,17 @@ document
 
         }
     );
+
+window.addEventListener("DOMContentLoaded", function(){
+    try{
+        const savedLink = localStorage.getItem(STORAGE_KEY);
+        if(savedLink){
+            const input = document.getElementById("reviewLink");
+            input.value = savedLink;
+            renderQRCode(savedLink, false);
+        }
+    }catch(_e){}
+});
 
 </script>
 
