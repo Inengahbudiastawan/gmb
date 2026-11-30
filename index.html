@@ -137,6 +137,35 @@ body:after{
         0 0 18px rgba(59,130,246,.45);
 }
 
+.top-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.sound-toggle{
+    border:1px solid rgba(96,165,250,.28);
+    background:rgba(37,99,235,.18);
+    color:#dbeafe;
+    font-size:8px;
+    font-weight:bold;
+    letter-spacing:.5px;
+    padding:5px 9px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.sound-toggle:hover{
+    background:rgba(37,99,235,.32);
+}
+
+.sound-toggle.muted{
+    border-color:rgba(148,163,184,.25);
+    background:rgba(30,41,59,.7);
+    color:#94a3b8;
+}
+
 .online{
     display:flex;
     align-items:center;
@@ -356,7 +385,7 @@ h1{
 
     font-size:8px;
 
-    margin-bottom:17px;
+    margin-bottom:14px;
 }
 
 .window span{
@@ -378,18 +407,18 @@ h1{
 }
 
 .generator h2{
-    font-size:20px;
-    margin-bottom:7px;
+    font-size:19px;
+    margin-bottom:6px;
 }
 
 .generator p{
     color:#94a3b8;
 
-    font-size:11px;
+    font-size:10.5px;
 
-    line-height:1.6;
+    line-height:1.55;
 
-    margin-bottom:18px;
+    margin-bottom:14px;
 }
 
 label{
@@ -398,13 +427,13 @@ label{
     font-size:9px;
     font-weight:bold;
 
-    margin-bottom:7px;
+    margin-bottom:6px;
 }
 
 input{
     width:100%;
 
-    padding:13px;
+    padding:11px 12px;
 
     border-radius:9px;
 
@@ -435,17 +464,18 @@ input:focus{
 .generate{
     width:100%;
 
-    padding:13px;
+    padding:11px 12px;
 
-    margin-top:9px;
+    margin-top:8px;
 
     border:0;
     border-radius:9px;
 
     color:#fff;
 
-    font-size:10px;
+    font-size:9.5px;
     font-weight:bold;
+    letter-spacing:.3px;
 
     cursor:pointer;
 
@@ -471,6 +501,62 @@ input:focus{
 
 .generate:active{
     transform:scale(.97);
+}
+
+.prayer-actions{
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid rgba(148,163,184,.14);
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.prayer-btn{
+    width:100%;
+    padding:11px 12px;
+    border:0;
+    border-radius:9px;
+    color:#fff;
+    font-size:9.5px;
+    font-weight:bold;
+    letter-spacing:.3px;
+    cursor:pointer;
+    background:linear-gradient(135deg,#0d9488,#2563eb);
+    box-shadow:0 8px 22px rgba(13,148,136,.28);
+    transition:.2s;
+}
+
+.prayer-btn:hover{
+    transform:translateY(-1px);
+    box-shadow:0 11px 26px rgba(13,148,136,.4);
+}
+
+.prayer-btn:active{
+    transform:scale(.98);
+}
+
+.stop-btn{
+    width:100%;
+    padding:10px 12px;
+    border-radius:9px;
+    border:1px solid rgba(248,113,113,.35);
+    background:rgba(127,29,29,.35);
+    color:#fecaca;
+    font-size:9.5px;
+    font-weight:bold;
+    letter-spacing:.4px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.stop-btn:hover{
+    background:rgba(153,27,27,.55);
+    border-color:rgba(248,113,113,.6);
+}
+
+.stop-btn:active{
+    transform:scale(.98);
 }
 
 /* CONTENT */
@@ -626,6 +712,7 @@ input:focus{
 
     display:flex;
     flex-direction:column;
+    justify-content:center;
 
     align-items:center;
 
@@ -634,8 +721,6 @@ input:focus{
     overflow:hidden;
 
     padding:0 5px;
-
-    cursor:pointer;
 
     user-select:none;
 
@@ -777,6 +862,10 @@ input:focus{
         3.2s
         ease-in-out
         infinite;
+}
+
+.speech.hidden{
+    display:none;
 }
 
 .speech small{
@@ -1306,9 +1395,25 @@ input:focus{
     transition:border-color .25s,transform .25s,box-shadow .25s;
 }
 
-.quote:hover{
-    border-color:rgba(147,197,253,.45);
-    box-shadow:0 14px 32px rgba(37,99,235,.22);
+.quote.hidden{
+    display:none;
+}
+
+.quote-idle{
+    position:relative;
+    z-index:50;
+    width:min(760px,96%);
+    padding:11px 18px;
+    border-radius:14px;
+    background:rgba(15,23,42,.72);
+    border:1px dashed rgba(148,163,184,.28);
+    color:#94a3b8;
+    font-size:11.5px;
+    text-align:center;
+}
+
+.quote-idle.hidden{
+    display:none;
 }
 
 .quote strong{
@@ -1423,11 +1528,11 @@ footer{
         display:flex;
         flex-direction:column;
 
-        min-height:850px;
+        min-height:760px;
     }
 
     .message{
-        min-height:610px;
+        min-height:520px;
     }
 
     .qr-area{
@@ -1441,7 +1546,8 @@ footer{
         margin-bottom:-48px;
     }
 
-    .quote{
+    .quote,
+    .quote-idle{
         width:96%;
 
         padding:12px 14px;
@@ -1489,11 +1595,24 @@ footer{
 
         </div>
 
-        <div class="online">
+        <div class="top-right">
 
-            <i></i>
+            <button
+                type="button"
+                class="sound-toggle"
+                id="soundToggleBtn"
+                onclick="toggleSound()"
+            >
+                🔊 SUARA: ON
+            </button>
 
-            SYSTEM ONLINE
+            <div class="online">
+
+                <i></i>
+
+                SYSTEM ONLINE
+
+            </div>
 
         </div>
 
@@ -1537,7 +1656,7 @@ footer{
     <div class="main">
 
 
-        <!-- PANEL QR -->
+        <!-- PANEL QR & DOA -->
 
         <section class="generator">
 
@@ -1578,14 +1697,27 @@ footer{
                 ✨ BUAT QR CODE
             </button>
 
-            <button
-                type="button"
-                class="generate"
-                style="margin-top:7px;background:linear-gradient(135deg,#0f766e,#2563eb);"
-                onclick="triggerPositivePrayer(event)"
-            >
-                🙏 KELUARKAN DOA POSITIF
-            </button>
+            <div class="prayer-actions">
+
+                <button
+                    type="button"
+                    class="prayer-btn"
+                    id="randomPrayerBtn"
+                    onclick="showRandomPositivePrayer(event)"
+                >
+                    🙏 TEKAN UNTUK DOA POSITIF UNTUK ANDA
+                </button>
+
+                <button
+                    type="button"
+                    class="stop-btn"
+                    id="stopPrayerBtn"
+                    onclick="stopAndHidePrayer()"
+                >
+                    ⏹ BERHENTI
+                </button>
+
+            </div>
 
         </section>
 
@@ -1640,8 +1772,6 @@ footer{
             <section
                 class="message"
                 id="prayerArea"
-                onclick="triggerPositivePrayer(event)"
-                title="Tekan untuk mengeluarkan doa positif"
             >
 
 
@@ -1658,7 +1788,7 @@ footer{
                         memberikan review positif!
 
                         <small id="speechSub">
-                            Tekan layar ini untuk mengeluarkan doa positif. ❤️
+                            Dukungan Anda sangat berarti bagi perjalanan kami. ❤️
                         </small>
 
                     </div>
@@ -1698,7 +1828,7 @@ footer{
                 </div>
 
 
-                <!-- DOA -->
+                <!-- DOA AKTIF -->
 
                 <div class="quote" id="quoteBox">
 
@@ -1718,9 +1848,15 @@ footer{
                     <br>
 
                     <span class="quote-hint" id="prayerCounter">
-                        ✨ TEKAN UNTUK DOA POSITIF #1
+                        ✨ DOA POSITIF AKTIF • TEKAN TOMBOL UNTUK ACAK DOA
                     </span>
 
+                </div>
+
+                <!-- KONDISI SAAT DIHENTIKAN / DISEMBUNYIKAN -->
+
+                <div class="quote-idle hidden" id="quoteIdle">
+                    Tampilan doa disembunyikan. Tekan <strong>🙏 TEKAN UNTUK DOA POSITIF UNTUK ANDA</strong> untuk menampilkan doa acak.
                 </div>
 
             </section>
@@ -1740,37 +1876,144 @@ footer{
 <script>
 
 const STORAGE_KEY = "gmb_review_link_v1";
+const SOUND_STORAGE_KEY = "gmb_prayer_sound_enabled_v1";
 
 const POSITIVE_PRAYERS = [
     {
         main: "Semoga Anda selalu diberikan kesehatan, kebahagiaan, rezeki yang berlimpah, serta kemudahan dalam setiap langkah.",
+        spoken: "Semoga Anda selalu diberikan kesehatan, kebahagiaan, rezeki yang berlimpah, serta kemudahan dalam setiap langkah.",
         tag: "✨ Kesehatan & Rezeki Berlimpah",
         bubble: "🙏 Semoga rezeki & kesehatan selalu menyertai Anda!"
     },
     {
         main: "Semoga setiap usaha dan pekerjaan Anda dilancarkan, diberikan keberkahan, dan selalu dikelilingi kabar baik.",
+        spoken: "Semoga setiap usaha dan pekerjaan Anda dilancarkan, diberikan keberkahan, dan selalu dikelilingi kabar baik.",
         tag: "🌟 Usaha Lancar & Berkah",
         bubble: "✨ Semoga segala urusan Anda dimudahkan!"
     },
     {
         main: "Semoga keluarga Anda senantiasa rukun, damai, penuh kehangatan, dan dijauhkan dari segala marabahaya.",
+        spoken: "Semoga keluarga Anda senantiasa rukun, damai, penuh kehangatan, dan dijauhkan dari segala marabahaya.",
         tag: "🏡 Keluarga Rukun & Damai",
         bubble: "❤️ Semoga kebahagiaan selalu hadir di rumah Anda!"
     },
     {
         main: "Semoga langkah Anda ke depan semakin cerah, cita-cita tercapai tepat pada waktunya, dan hati selalu tenang.",
+        spoken: "Semoga langkah Anda ke depan semakin cerah, cita-cita tercapai tepat pada waktunya, dan hati selalu tenang.",
         tag: "🚀 Langkah Cerah & Hati Tenang",
         bubble: "🌈 Semoga hari-hari Anda penuh semangat positif!"
     },
     {
         main: "Semoga kebaikan yang Anda berikan hari ini berbalik menjadi keberuntungan dan kemudahan berlipat ganda.",
+        spoken: "Semoga kebaikan yang Anda berikan hari ini berbalik menjadi keberuntungan dan kemudahan berlipat ganda.",
         tag: "💫 Kebaikan Berbalas Berkah",
         bubble: "🙌 Terima kasih atas energi baik Anda hari ini!"
+    },
+    {
+        main: "Semoga setiap keputusan yang Anda ambil hari ini membawa hasil terbaik dan mendatangkan ketenangan hati.",
+        spoken: "Semoga setiap keputusan yang Anda ambil hari ini membawa hasil terbaik dan mendatangkan ketenangan hati.",
+        tag: "🌿 Keputusan Tepat & Hati Tenang",
+        bubble: "✨ Semoga setiap langkah Anda penuh berkah!"
     }
 ];
 
-let prayerIndex = 0;
-let prayerClickCount = 0;
+let lastPrayerIndex = 0;
+let randomDrawCount = 0;
+let soundEnabled = true;
+let audioCtx = null;
+
+function updateSoundButtonUI(){
+    const btn = document.getElementById("soundToggleBtn");
+    if(!btn) return;
+    if(soundEnabled){
+        btn.textContent = "🔊 SUARA: ON";
+        btn.classList.remove("muted");
+    }else{
+        btn.textContent = "🔇 SUARA: OFF";
+        btn.classList.add("muted");
+    }
+}
+
+function toggleSound(){
+    soundEnabled = !soundEnabled;
+    try{
+        localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? "1" : "0");
+    }catch(_e){}
+    if(!soundEnabled && "speechSynthesis" in window){
+        window.speechSynthesis.cancel();
+    }
+    updateSoundButtonUI();
+}
+
+function stopSpeechOnly(){
+    if("speechSynthesis" in window){
+        try{
+            window.speechSynthesis.cancel();
+        }catch(_e){}
+    }
+}
+
+function playSoftChime(){
+    if(!soundEnabled) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if(!AudioContextClass) return;
+
+    try{
+        if(!audioCtx){
+            audioCtx = new AudioContextClass();
+        }
+        if(audioCtx.state === "suspended"){
+            audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99];
+
+        notes.forEach(function(freq, idx){
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.35);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.36);
+        });
+    }catch(_e){}
+}
+
+function speakPrayer(text){
+    if(!soundEnabled) return;
+    playSoftChime();
+
+    if(!("speechSynthesis" in window)) return;
+
+    try{
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "id-ID";
+        utterance.rate = 0.98;
+        utterance.pitch = 1.05;
+        utterance.volume = 1;
+
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(function(v){
+            return v.lang && v.lang.toLowerCase().startsWith("id");
+        });
+        if(idVoice){
+            utterance.voice = idVoice;
+        }
+
+        window.speechSynthesis.speak(utterance);
+    }catch(_e){}
+}
 
 function spawnFloatingBlessing(x, y, text){
     const el = document.createElement("div");
@@ -1785,29 +2028,50 @@ function spawnFloatingBlessing(x, y, text){
     }, 1350);
 }
 
-function triggerPositivePrayer(event){
-    prayerIndex = (prayerIndex + 1) % POSITIVE_PRAYERS.length;
-    prayerClickCount += 1;
+function pickRandomPrayerIndex(){
+    if(POSITIVE_PRAYERS.length <= 1) return 0;
+    let nextIdx = Math.floor(Math.random() * POSITIVE_PRAYERS.length);
+    if(nextIdx === lastPrayerIndex){
+        nextIdx = (nextIdx + 1) % POSITIVE_PRAYERS.length;
+    }
+    lastPrayerIndex = nextIdx;
+    return nextIdx;
+}
 
-    const current = POSITIVE_PRAYERS[prayerIndex];
+function showRandomPositivePrayer(event){
+    const idx = pickRandomPrayerIndex();
+    randomDrawCount += 1;
+
+    const current = POSITIVE_PRAYERS[idx];
     const prayerTextEl = document.getElementById("prayerText");
     const prayerCounterEl = document.getElementById("prayerCounter");
     const speechBubbleEl = document.getElementById("speechBubble");
     const speechSubEl = document.getElementById("speechSub");
+    const quoteBoxEl = document.getElementById("quoteBox");
+    const quoteIdleEl = document.getElementById("quoteIdle");
     const avatarBoxEl = document.getElementById("avatarBox");
+
+    if(speechBubbleEl){
+        speechBubbleEl.classList.remove("hidden");
+        speechBubbleEl.firstChild.textContent = current.bubble + " ";
+    }
+    if(speechSubEl){
+        speechSubEl.textContent = current.tag + " • Doa acak #" + randomDrawCount;
+    }
+
+    if(quoteBoxEl){
+        quoteBoxEl.classList.remove("hidden");
+    }
+    if(quoteIdleEl){
+        quoteIdleEl.classList.add("hidden");
+    }
 
     if(prayerTextEl){
         prayerTextEl.textContent = current.main;
     }
-
     if(prayerCounterEl){
         prayerCounterEl.textContent =
-            "✨ DOA KE-" + prayerClickCount + " • TEKAN LAGI UNTUK DOA LAIN";
-    }
-
-    if(speechBubbleEl && speechSubEl){
-        speechBubbleEl.firstChild.textContent = current.bubble + " ";
-        speechSubEl.textContent = current.tag + " • Tekan lagi untuk mengganti doa";
+            "🎲 DOA ACAK #" + randomDrawCount + " • " + current.tag;
     }
 
     if(avatarBoxEl){
@@ -1825,6 +2089,25 @@ function triggerPositivePrayer(event){
     }
 
     spawnFloatingBlessing(x, y, current.tag);
+    speakPrayer(current.spoken);
+}
+
+function stopAndHidePrayer(){
+    stopSpeechOnly();
+
+    const speechBubbleEl = document.getElementById("speechBubble");
+    const quoteBoxEl = document.getElementById("quoteBox");
+    const quoteIdleEl = document.getElementById("quoteIdle");
+
+    if(speechBubbleEl){
+        speechBubbleEl.classList.add("hidden");
+    }
+    if(quoteBoxEl){
+        quoteBoxEl.classList.add("hidden");
+    }
+    if(quoteIdleEl){
+        quoteIdleEl.classList.remove("hidden");
+    }
 }
 
 
@@ -2012,7 +2295,7 @@ function downloadQR(){
 
 
 /* =========================================
-   ENTER = BUAT QR & MUAT LINK TERSIMPAN
+   ENTER = BUAT QR & MUAT DATA LOKAL
 ========================================= */
 
 document
@@ -2030,7 +2313,19 @@ document
         }
     );
 
+if("speechSynthesis" in window){
+    window.speechSynthesis.getVoices();
+}
+
 window.addEventListener("DOMContentLoaded", function(){
+    try{
+        const savedSound = localStorage.getItem(SOUND_STORAGE_KEY);
+        if(savedSound === "0"){
+            soundEnabled = false;
+        }
+    }catch(_e){}
+    updateSoundButtonUI();
+
     try{
         const savedLink = localStorage.getItem(STORAGE_KEY);
         if(savedLink){
