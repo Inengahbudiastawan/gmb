@@ -137,6 +137,35 @@ body:after{
         0 0 18px rgba(59,130,246,.45);
 }
 
+.top-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.sound-toggle{
+    border:1px solid rgba(96,165,250,.28);
+    background:rgba(37,99,235,.18);
+    color:#dbeafe;
+    font-size:8px;
+    font-weight:bold;
+    letter-spacing:.5px;
+    padding:5px 9px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.sound-toggle:hover{
+    background:rgba(37,99,235,.32);
+}
+
+.sound-toggle.muted{
+    border-color:rgba(148,163,184,.25);
+    background:rgba(30,41,59,.7);
+    color:#94a3b8;
+}
+
 .online{
     display:flex;
     align-items:center;
@@ -1489,11 +1518,24 @@ footer{
 
         </div>
 
-        <div class="online">
+        <div class="top-right">
 
-            <i></i>
+            <button
+                type="button"
+                class="sound-toggle"
+                id="soundToggleBtn"
+                onclick="toggleSound()"
+            >
+                🔊 SUARA: ON
+            </button>
 
-            SYSTEM ONLINE
+            <div class="online">
+
+                <i></i>
+
+                SYSTEM ONLINE
+
+            </div>
 
         </div>
 
@@ -1584,7 +1626,7 @@ footer{
                 style="margin-top:7px;background:linear-gradient(135deg,#0f766e,#2563eb);"
                 onclick="triggerPositivePrayer(event)"
             >
-                🙏 KELUARKAN DOA POSITIF
+                🔊 KELUARKAN DOA & SUARA
             </button>
 
         </section>
@@ -1641,7 +1683,7 @@ footer{
                 class="message"
                 id="prayerArea"
                 onclick="triggerPositivePrayer(event)"
-                title="Tekan untuk mengeluarkan doa positif"
+                title="Tekan untuk mengeluarkan doa positif dan suara"
             >
 
 
@@ -1658,7 +1700,7 @@ footer{
                         memberikan review positif!
 
                         <small id="speechSub">
-                            Tekan layar ini untuk mengeluarkan doa positif. ❤️
+                            Tekan layar ini untuk mengeluarkan doa & suara. ❤️
                         </small>
 
                     </div>
@@ -1718,7 +1760,7 @@ footer{
                     <br>
 
                     <span class="quote-hint" id="prayerCounter">
-                        ✨ TEKAN UNTUK DOA POSITIF #1
+                        🔊 TEKAN UNTUK DOA & SUARA #1
                     </span>
 
                 </div>
@@ -1740,30 +1782,36 @@ footer{
 <script>
 
 const STORAGE_KEY = "gmb_review_link_v1";
+const SOUND_STORAGE_KEY = "gmb_prayer_sound_enabled_v1";
 
 const POSITIVE_PRAYERS = [
     {
         main: "Semoga Anda selalu diberikan kesehatan, kebahagiaan, rezeki yang berlimpah, serta kemudahan dalam setiap langkah.",
+        spoken: "Semoga Anda selalu diberikan kesehatan, kebahagiaan, rezeki yang berlimpah, serta kemudahan dalam setiap langkah.",
         tag: "✨ Kesehatan & Rezeki Berlimpah",
         bubble: "🙏 Semoga rezeki & kesehatan selalu menyertai Anda!"
     },
     {
         main: "Semoga setiap usaha dan pekerjaan Anda dilancarkan, diberikan keberkahan, dan selalu dikelilingi kabar baik.",
+        spoken: "Semoga setiap usaha dan pekerjaan Anda dilancarkan, diberikan keberkahan, dan selalu dikelilingi kabar baik.",
         tag: "🌟 Usaha Lancar & Berkah",
         bubble: "✨ Semoga segala urusan Anda dimudahkan!"
     },
     {
         main: "Semoga keluarga Anda senantiasa rukun, damai, penuh kehangatan, dan dijauhkan dari segala marabahaya.",
+        spoken: "Semoga keluarga Anda senantiasa rukun, damai, penuh kehangatan, dan dijauhkan dari segala marabahaya.",
         tag: "🏡 Keluarga Rukun & Damai",
         bubble: "❤️ Semoga kebahagiaan selalu hadir di rumah Anda!"
     },
     {
         main: "Semoga langkah Anda ke depan semakin cerah, cita-cita tercapai tepat pada waktunya, dan hati selalu tenang.",
+        spoken: "Semoga langkah Anda ke depan semakin cerah, cita-cita tercapai tepat pada waktunya, dan hati selalu tenang.",
         tag: "🚀 Langkah Cerah & Hati Tenang",
         bubble: "🌈 Semoga hari-hari Anda penuh semangat positif!"
     },
     {
         main: "Semoga kebaikan yang Anda berikan hari ini berbalik menjadi keberuntungan dan kemudahan berlipat ganda.",
+        spoken: "Semoga kebaikan yang Anda berikan hari ini berbalik menjadi keberuntungan dan kemudahan berlipat ganda.",
         tag: "💫 Kebaikan Berbalas Berkah",
         bubble: "🙌 Terima kasih atas energi baik Anda hari ini!"
     }
@@ -1771,6 +1819,93 @@ const POSITIVE_PRAYERS = [
 
 let prayerIndex = 0;
 let prayerClickCount = 0;
+let soundEnabled = true;
+let audioCtx = null;
+
+function updateSoundButtonUI(){
+    const btn = document.getElementById("soundToggleBtn");
+    if(!btn) return;
+    if(soundEnabled){
+        btn.textContent = "🔊 SUARA: ON";
+        btn.classList.remove("muted");
+    }else{
+        btn.textContent = "🔇 SUARA: OFF";
+        btn.classList.add("muted");
+    }
+}
+
+function toggleSound(){
+    soundEnabled = !soundEnabled;
+    try{
+        localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? "1" : "0");
+    }catch(_e){}
+    if(!soundEnabled && "speechSynthesis" in window){
+        window.speechSynthesis.cancel();
+    }
+    updateSoundButtonUI();
+}
+
+function playSoftChime(){
+    if(!soundEnabled) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if(!AudioContextClass) return;
+
+    try{
+        if(!audioCtx){
+            audioCtx = new AudioContextClass();
+        }
+        if(audioCtx.state === "suspended"){
+            audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99];
+
+        notes.forEach(function(freq, idx){
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.35);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.36);
+        });
+    }catch(_e){}
+}
+
+function speakPrayer(text){
+    if(!soundEnabled) return;
+    playSoftChime();
+
+    if(!("speechSynthesis" in window)) return;
+
+    try{
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "id-ID";
+        utterance.rate = 0.98;
+        utterance.pitch = 1.05;
+        utterance.volume = 1;
+
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(function(v){
+            return v.lang && v.lang.toLowerCase().startsWith("id");
+        });
+        if(idVoice){
+            utterance.voice = idVoice;
+        }
+
+        window.speechSynthesis.speak(utterance);
+    }catch(_e){}
+}
 
 function spawnFloatingBlessing(x, y, text){
     const el = document.createElement("div");
@@ -1802,12 +1937,12 @@ function triggerPositivePrayer(event){
 
     if(prayerCounterEl){
         prayerCounterEl.textContent =
-            "✨ DOA KE-" + prayerClickCount + " • TEKAN LAGI UNTUK DOA LAIN";
+            "🔊 DOA KE-" + prayerClickCount + " • TEKAN LAGI UNTUK DOA LAIN";
     }
 
     if(speechBubbleEl && speechSubEl){
         speechBubbleEl.firstChild.textContent = current.bubble + " ";
-        speechSubEl.textContent = current.tag + " • Tekan lagi untuk mengganti doa";
+        speechSubEl.textContent = current.tag + " • Tekan lagi untuk doa & suara";
     }
 
     if(avatarBoxEl){
@@ -1825,6 +1960,7 @@ function triggerPositivePrayer(event){
     }
 
     spawnFloatingBlessing(x, y, current.tag);
+    speakPrayer(current.spoken);
 }
 
 
@@ -2012,7 +2148,7 @@ function downloadQR(){
 
 
 /* =========================================
-   ENTER = BUAT QR & MUAT LINK TERSIMPAN
+   ENTER = BUAT QR & MUAT DATA LOKAL
 ========================================= */
 
 document
@@ -2030,7 +2166,19 @@ document
         }
     );
 
+if("speechSynthesis" in window){
+    window.speechSynthesis.getVoices();
+}
+
 window.addEventListener("DOMContentLoaded", function(){
+    try{
+        const savedSound = localStorage.getItem(SOUND_STORAGE_KEY);
+        if(savedSound === "0"){
+            soundEnabled = false;
+        }
+    }catch(_e){}
+    updateSoundButtonUI();
+
     try{
         const savedLink = localStorage.getItem(STORAGE_KEY);
         if(savedLink){
