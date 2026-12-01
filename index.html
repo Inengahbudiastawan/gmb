@@ -358,6 +358,8 @@ h1{
 /* GENERATOR */
 
 .generator{
+    position:relative;
+    z-index:5;
     min-height:0;
 
     display:flex;
@@ -431,6 +433,8 @@ label{
 }
 
 input{
+    position:relative;
+    z-index:10;
     width:100%;
 
     padding:13px;
@@ -446,6 +450,9 @@ input{
     color:#f1f5f9;
 
     font-size:11px;
+
+    user-select:text;
+    -webkit-user-select:text;
 
     transition:.25s;
 }
@@ -1688,8 +1695,10 @@ footer{
             <input
                 id="reviewLink"
                 type="text"
+                inputmode="url"
                 placeholder="https://g.page/r/xxxxx/review"
                 autocomplete="off"
+                spellcheck="false"
             >
 
             <button
@@ -1994,24 +2003,18 @@ function playSoftChime(){
     }catch(_e){}
 }
 
-function speakPrayer(text){
-    if(!soundEnabled) return;
-    playSoftChime();
-
-    if(!("speechSynthesis" in window)) return;
+function speakIndonesianPrayer(text){
+    if(!soundEnabled || !("speechSynthesis" in window)) return;
 
     try{
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "id-ID";
-        utterance.rate = 0.98;
-        utterance.pitch = 1.05;
-        utterance.volume = 1;
+        utterance.rate = 0.96;
+        utterance.pitch = 1.08;
 
         const voices = window.speechSynthesis.getVoices();
-        const idVoice = voices.find(function(v){
-            return v.lang && v.lang.toLowerCase().startsWith("id");
-        });
+        const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("id"));
         if(idVoice){
             utterance.voice = idVoice;
         }
@@ -2020,306 +2023,146 @@ function speakPrayer(text){
     }catch(_e){}
 }
 
-function spawnFloatingBlessing(x, y, text){
-    const el = document.createElement("div");
-    el.className = "floating-blessing";
-    el.textContent = text;
-    el.style.left = x + "px";
-    el.style.top = y + "px";
-    document.body.appendChild(el);
+function spawnFloatingBlessing(event, label){
+    const badge = document.createElement("div");
+    badge.className = "floating-blessing";
+    badge.textContent = label;
 
-    setTimeout(function(){
-        el.remove();
-    }, 1350);
-}
+    const x = event && event.clientX ? event.clientX : window.innerWidth * 0.65;
+    const y = event && event.clientY ? event.clientY : window.innerHeight * 0.55;
 
-function pickRandomPrayerIndex(){
-    if(POSITIVE_PRAYERS.length <= 1) return 0;
-    let nextIdx = Math.floor(Math.random() * POSITIVE_PRAYERS.length);
-    if(nextIdx === lastPrayerIndex){
-        nextIdx = (nextIdx + 1) % POSITIVE_PRAYERS.length;
-    }
-    lastPrayerIndex = nextIdx;
-    return nextIdx;
+    badge.style.left = x + "px";
+    badge.style.top = y + "px";
+
+    document.body.appendChild(badge);
+    setTimeout(() => badge.remove(), 1400);
 }
 
 function showRandomPositivePrayer(event){
-    const idx = pickRandomPrayerIndex();
-    randomDrawCount += 1;
-
-    const current = POSITIVE_PRAYERS[idx];
-    const prayerTextEl = document.getElementById("prayerText");
-    const prayerCounterEl = document.getElementById("prayerCounter");
-    const speechBubbleEl = document.getElementById("speechBubble");
-    const speechSubEl = document.getElementById("speechSub");
-    const quoteBoxEl = document.getElementById("quoteBox");
-    const quoteIdleEl = document.getElementById("quoteIdle");
-    const avatarBoxEl = document.getElementById("avatarBox");
-
-    if(speechBubbleEl){
-        speechBubbleEl.classList.remove("hidden");
-        speechBubbleEl.firstChild.textContent = current.bubble + " ";
+    let nextIndex = Math.floor(Math.random() * POSITIVE_PRAYERS.length);
+    if(POSITIVE_PRAYERS.length > 1 && nextIndex === lastPrayerIndex){
+        nextIndex = (nextIndex + 1) % POSITIVE_PRAYERS.length;
     }
-    if(speechSubEl){
-        speechSubEl.textContent = current.tag + " • Doa acak #" + randomDrawCount;
-    }
+    lastPrayerIndex = nextIndex;
+    randomDrawCount++;
 
-    if(quoteBoxEl){
-        quoteBoxEl.classList.remove("hidden");
-    }
-    if(quoteIdleEl){
-        quoteIdleEl.classList.add("hidden");
+    const selected = POSITIVE_PRAYERS[nextIndex];
+
+    const quoteBox = document.getElementById("quoteBox");
+    const quoteIdle = document.getElementById("quoteIdle");
+    const prayerText = document.getElementById("prayerText");
+    const prayerCounter = document.getElementById("prayerCounter");
+    const speechBubble = document.getElementById("speechBubble");
+    const avatarBox = document.getElementById("avatarBox");
+
+    if(quoteBox) quoteBox.classList.remove("hidden");
+    if(quoteIdle) quoteIdle.classList.add("hidden");
+    if(speechBubble){
+        speechBubble.classList.remove("hidden");
+        speechBubble.innerHTML = selected.bubble + '<small id="speechSub">Dukungan Anda sangat berarti bagi perjalanan kami. ❤️</small>';
     }
 
-    if(prayerTextEl){
-        prayerTextEl.textContent = current.main;
+    if(prayerText){
+        prayerText.textContent = selected.main;
     }
-    if(prayerCounterEl){
-        prayerCounterEl.textContent =
-            "🎲 DOA ACAK #" + randomDrawCount + " • " + current.tag;
-    }
-
-    if(avatarBoxEl){
-        avatarBoxEl.classList.remove("pray-pulse");
-        void avatarBoxEl.offsetWidth;
-        avatarBoxEl.classList.add("pray-pulse");
+    if(prayerCounter){
+        prayerCounter.textContent = selected.tag + " • DOA KE-" + randomDrawCount;
     }
 
-    let x = window.innerWidth * 0.62;
-    let y = window.innerHeight * 0.48;
-
-    if(event && typeof event.clientX === "number" && event.clientX > 0){
-        x = event.clientX;
-        y = event.clientY;
+    if(avatarBox){
+        avatarBox.classList.remove("pray-pulse");
+        void avatarBox.offsetWidth;
+        avatarBox.classList.add("pray-pulse");
     }
 
-    spawnFloatingBlessing(x, y, current.tag);
-    speakPrayer(current.spoken);
+    spawnFloatingBlessing(event, selected.tag);
+    playSoftChime();
+    speakIndonesianPrayer(selected.spoken);
 }
 
 function stopAndHidePrayer(){
     stopSpeechOnly();
 
-    const speechBubbleEl = document.getElementById("speechBubble");
-    const quoteBoxEl = document.getElementById("quoteBox");
-    const quoteIdleEl = document.getElementById("quoteIdle");
+    const quoteBox = document.getElementById("quoteBox");
+    const quoteIdle = document.getElementById("quoteIdle");
+    const speechBubble = document.getElementById("speechBubble");
 
-    if(speechBubbleEl){
-        speechBubbleEl.classList.add("hidden");
-    }
-    if(quoteBoxEl){
-        quoteBoxEl.classList.add("hidden");
-    }
-    if(quoteIdleEl){
-        quoteIdleEl.classList.remove("hidden");
-    }
+    if(quoteBox) quoteBox.classList.add("hidden");
+    if(quoteIdle) quoteIdle.classList.remove("hidden");
+    if(speechBubble) speechBubble.classList.add("hidden");
 }
 
-
-/* =========================================
-   BUAT QR CODE
-========================================= */
-
-function renderQRCode(rawLink, saveToStorage){
-    const qr = document.getElementById("qrcode");
-    const qrCard = document.getElementById("qrCard");
+function renderQRCode(link){
+    const qrContainer = document.getElementById("qrcode");
     const qrEmpty = document.getElementById("qrEmpty");
-    const download = document.getElementById("downloadBtn");
+    const qrCard = document.getElementById("qrCard");
+    const downloadBtn = document.getElementById("downloadBtn");
 
-    qr.innerHTML = "";
+    if(!qrContainer) return;
+    qrContainer.innerHTML = "";
 
-    new QRCode(qr, {
-        text: rawLink,
-        width: 144,
-        height: 144,
-        colorDark: "#111827",
+    new QRCode(qrContainer, {
+        text: link,
+        width: 240,
+        height: 240,
+        colorDark: "#0f172a",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.H
     });
 
-    qrEmpty.style.display = "none";
-    qrCard.style.display = "block";
-    download.style.display = "block";
-
-    if(saveToStorage){
-        try{
-            localStorage.setItem(STORAGE_KEY, rawLink);
-        }catch(_e){}
-    }
+    if(qrEmpty) qrEmpty.style.display = "none";
+    if(qrCard) qrCard.style.display = "block";
+    if(downloadBtn) downloadBtn.style.display = "inline-block";
 }
 
 function generateQR(){
+    const input = document.getElementById("reviewLink");
+    if(!input) return;
 
-    const input =
-        document.getElementById("reviewLink");
-
-    let link =
-        input.value.trim();
-
-    if(!link){
-
-        alert(
-            "Silakan masukkan link review Google."
-        );
-
+    let rawLink = input.value.trim();
+    if(!rawLink){
+        alert("Silakan masukkan link Google Business Review terlebih dahulu.");
         input.focus();
-
         return;
     }
 
-
-    /* Tambahkan HTTPS otomatis */
-
-    if(
-        !link.startsWith("http://") &&
-        !link.startsWith("https://")
-    ){
-
-        link =
-            "https://" + link;
+    if(!/^https?:\/\//i.test(rawLink)){
+        rawLink = "https://" + rawLink;
+        input.value = rawLink;
     }
-
-
-    /* Periksa URL */
 
     try{
+        localStorage.setItem(STORAGE_KEY, rawLink);
+    }catch(_e){}
 
-        new URL(link);
-
-    }catch(error){
-
-        alert(
-            "Link tidak valid. Silakan periksa kembali."
-        );
-
-        return;
-    }
-
-    input.value = link;
-    renderQRCode(link, true);
+    renderQRCode(rawLink);
 }
-
-
-/* =========================================
-   DOWNLOAD QR
-========================================= */
 
 function downloadQR(){
+    const qrContainer = document.getElementById("qrcode");
+    if(!qrContainer) return;
 
-    const canvas =
-        document.querySelector(
-            "#qrcode canvas"
-        );
+    const canvas = qrContainer.querySelector("canvas");
+    const img = qrContainer.querySelector("img");
+    let dataUrl = "";
 
+    if(canvas){
+        dataUrl = canvas.toDataURL("image/png");
+    }else if(img && img.src){
+        dataUrl = img.src;
+    }
 
-    if(!canvas){
-
-        alert(
-            "Buat QR Code terlebih dahulu."
-        );
-
+    if(!dataUrl){
+        alert("QR Code belum tersedia untuk diunduh.");
         return;
     }
 
-
-    const padding = 30;
-
-
-    const output =
-        document.createElement("canvas");
-
-
-    output.width =
-        canvas.width +
-        padding * 2;
-
-
-    output.height =
-        canvas.height +
-        padding * 2 +
-        45;
-
-
-    const ctx =
-        output.getContext("2d");
-
-
-    /* Background */
-
-    ctx.fillStyle =
-        "#ffffff";
-
-    ctx.fillRect(
-        0,
-        0,
-        output.width,
-        output.height
-    );
-
-
-    /* QR */
-
-    ctx.drawImage(
-        canvas,
-        padding,
-        padding
-    );
-
-
-    /* Label */
-
-    ctx.fillStyle =
-        "#111827";
-
-    ctx.font =
-        "bold 13px Arial";
-
-    ctx.textAlign =
-        "center";
-
-    ctx.fillText(
-        "Scan untuk memberikan review",
-        output.width / 2,
-        output.height - 14
-    );
-
-
-    /* Download */
-
-    const link =
-        document.createElement("a");
-
-    link.download =
-        "QR-Review-GMB.png";
-
-    link.href =
-        output.toDataURL("image/png");
-
-    link.click();
-}
-
-
-/* =========================================
-   ENTER = BUAT QR & MUAT DATA LOKAL
-========================================= */
-
-document
-    .getElementById("reviewLink")
-    .addEventListener(
-        "keydown",
-        function(event){
-
-            if(event.key === "Enter"){
-
-                generateQR();
-
-            }
-
-        }
-    );
-
-if("speechSynthesis" in window){
-    window.speechSynthesis.getVoices();
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "QR-Review-Google.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
 }
 
 window.addEventListener("DOMContentLoaded", function(){
@@ -2331,16 +2174,37 @@ window.addEventListener("DOMContentLoaded", function(){
     }catch(_e){}
     updateSoundButtonUI();
 
+    if("speechSynthesis" in window){
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = function(){
+            window.speechSynthesis.getVoices();
+        };
+    }
+
     try{
         const savedLink = localStorage.getItem(STORAGE_KEY);
-        if(savedLink){
-            const input = document.getElementById("reviewLink");
+        const input = document.getElementById("reviewLink");
+        if(savedLink && input){
             input.value = savedLink;
-            renderQRCode(savedLink, false);
+            renderQRCode(savedLink);
         }
     }catch(_e){}
-});
 
+    const inputEl = document.getElementById("reviewLink");
+    if(inputEl){
+        inputEl.addEventListener("keydown", function(e){
+            if(e.key === "Enter"){
+                generateQR();
+            }
+        });
+
+        inputEl.addEventListener("paste", function(){
+            setTimeout(function(){
+                inputEl.value = inputEl.value.trim();
+            }, 0);
+        });
+    }
+});
 </script>
 
 </body>
